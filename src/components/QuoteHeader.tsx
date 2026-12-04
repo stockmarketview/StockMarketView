@@ -4,7 +4,7 @@ import { digitsFor, formatAgo, formatChange, formatLocalTime, formatMarketCap, f
 import { marketOf, marketStatus } from '../lib/markets.ts';
 import type { Profile, Quote } from '../lib/types.ts';
 import { InfoTip } from './InfoTip.tsx';
-import { MarketStatusPill } from './MarketStatusPills.tsx';
+import { MarketStatusPill } from './MarketStatusPill.tsx';
 import { useScrollFade } from '../hooks/useScrollFade.ts';
 
 interface Props {
@@ -39,7 +39,7 @@ function useFlash(price: number | null | undefined): '' | 'flash-up' | 'flash-do
   return flash;
 }
 
-function Freshness({ symbol, lastUpdated, refreshError, quote }: { symbol: string; lastUpdated: number | null; refreshError: string | null; quote: Quote | null }) {
+export function Freshness({ symbol, lastUpdated, refreshError, quote }: { symbol: string; lastUpdated: number | null; refreshError: string | null; quote: Quote | null }) {
   const now = useNow(1000);
   const status = marketStatus(marketOf(symbol), new Date(now));
   if (refreshError) {

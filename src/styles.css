@@ -17,6 +17,7 @@
   /* Filled buttons and tabs with white text: dark enough for 4.5:1 contrast. */
   --accent-fill: #3d6be0;
   --accent-soft: rgba(91, 140, 255, 0.14);
+  --accent-text: #7aa2ff;
   --grid: rgba(154, 164, 181, 0.07);
   --crosshair: rgba(154, 164, 181, 0.45);
 
@@ -27,6 +28,13 @@
   --up-vol: rgba(34, 195, 142, 0.35);
   --down-vol: rgba(242, 85, 90, 0.35);
   --warn: #f0b429;
+  /* Solid Buy / Sell buttons with white text (4.9:1 and 5.2:1); --up/--down stay for candles and text. */
+  --up-fill: #12805c;
+  --down-fill: #c7383e;
+  /* Ask AI has a colour of its own: violet, used nowhere else. */
+  --ai: #a78bfa;
+  --ai-soft: rgba(167, 139, 250, 0.14);
+  --ai-border: rgba(167, 139, 250, 0.45);
 
   --tooltip-bg: #283041;
   --badge-in: #ffad5c;
@@ -47,23 +55,30 @@
   --border-strong: #c6ccd7;
   --text-1: #141922;
   --text-2: #4a5466;
-  --text-3: #626c80;
+  --text-3: #566074;
   --accent: #2f6bff;
   --accent-fill: #2a5fe6;
   --accent-soft: rgba(47, 107, 255, 0.12);
+  --accent-text: #1f55d6;
   --grid: rgba(20, 25, 34, 0.06);
   --crosshair: rgba(20, 25, 34, 0.4);
 
-  --up: #0d9668;
-  --down: #d93a40;
-  --up-soft: rgba(13, 150, 104, 0.13);
-  --down-soft: rgba(217, 58, 64, 0.12);
-  --up-vol: rgba(13, 150, 104, 0.35);
-  --down-vol: rgba(217, 58, 64, 0.35);
-  --warn: #b7791f;
+  /* Dark enough to read as text on white and on their own tints (AA). */
+  --up: #0a7a55;
+  --down: #c22f35;
+  --up-soft: rgba(10, 122, 85, 0.1);
+  --down-soft: rgba(194, 47, 53, 0.09);
+  --up-vol: rgba(10, 122, 85, 0.32);
+  --down-vol: rgba(194, 47, 53, 0.32);
+  --warn: #9a6212;
+  --up-fill: #0a7a55;
+  --down-fill: #c22f35;
+  --ai: #6d4ae0;
+  --ai-soft: rgba(109, 74, 224, 0.1);
+  --ai-border: rgba(109, 74, 224, 0.4);
 
   --tooltip-bg: #ffffff;
-  --badge-in: #c2610c;
+  --badge-in: #a8530a;
   --shadow: 0 20px 50px rgba(20, 25, 34, 0.18);
 }
 
@@ -75,15 +90,19 @@
   --down-soft: rgba(242, 140, 40, 0.16);
   --up-vol: rgba(74, 157, 248, 0.38);
   --down-vol: rgba(242, 140, 40, 0.38);
+  --up-fill: #1f6fd0;
+  --down-fill: #a85400;
 }
 
 :root[data-theme='light'][data-palette='cb'] {
   --up: #1f6fd0;
-  --down: #d2690a;
-  --up-soft: rgba(31, 111, 208, 0.13);
-  --down-soft: rgba(210, 105, 10, 0.13);
+  --down: #b35a08;
+  --up-soft: rgba(31, 111, 208, 0.12);
+  --down-soft: rgba(179, 90, 8, 0.12);
   --up-vol: rgba(31, 111, 208, 0.35);
-  --down-vol: rgba(210, 105, 10, 0.35);
+  --down-vol: rgba(179, 90, 8, 0.35);
+  --up-fill: #1f6fd0;
+  --down-fill: #a85400;
 }
 
 * {
@@ -530,12 +549,6 @@ kbd {
 }
 
 /* ------------------------------------------------------------- chips */
-.chart-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  align-items: center;
-}
 
 .chip-group {
   display: flex;
@@ -550,14 +563,6 @@ kbd {
   overflow-x: auto;
   scrollbar-width: none;
   position: relative;
-}
-
-.chip-group-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  padding: 0 8px 0 6px;
 }
 
 .chip {
@@ -1118,12 +1123,6 @@ kbd {
 }
 
 /* ------------------------------------------------------------- quote header extras */
-.quote-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
 
 .star-btn {
   flex: none;
@@ -1171,31 +1170,9 @@ kbd {
 }
 
 /* ------------------------------------------------------------- summary */
-.chart-summary {
-  margin: -4px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 0;
-  font-size: 13px;
-  color: var(--text-1);
-}
-
-.summary-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  margin-right: 10px;
-}
 
 .summary-part {
   cursor: help;
-}
-
-.summary-part .sep {
-  color: var(--text-3);
-  margin: 0 8px;
 }
 
 .summary-part.tone-bullish {
@@ -1207,18 +1184,6 @@ kbd {
 }
 
 /* ------------------------------------------------------------- toolbar row */
-.toolbar-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-}
-
-.toolbar-hint {
-  color: var(--text-3);
-  font-size: 12.5px;
-}
 
 .tools {
   display: flex;
@@ -1680,30 +1645,12 @@ kbd {
     font-size: 30px;
   }
 
-  .chart-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
   .chart-panel {
     min-height: 360px;
   }
 
   .palette-hint {
     display: none;
-  }
-
-  .toolbar-row {
-    flex-direction: column;
-    align-items: stretch;
-    /* A wrapping column would size each line to its widest child and overflow the screen. */
-    flex-wrap: nowrap;
-  }
-
-  .toolbar-row > * {
-    min-width: 0;
-    max-width: 100%;
   }
 
   .tools {
@@ -1991,10 +1938,6 @@ kbd {
 .tabs button.active {
   color: var(--text-1);
   border-bottom-color: var(--accent);
-}
-
-.tab-note {
-  padding: 8px 14px 0;
 }
 
 .mover-list {
@@ -3046,10 +2989,6 @@ button.pt-row:hover {
   width: 72px;
 }
 
-.chart-summary {
-  margin: 0;
-}
-
 .chip-rows {
   margin-top: 0;
 }
@@ -3343,14 +3282,6 @@ button.pt-row:hover {
     padding: 0 10px;
   }
 
-  .chart-toolbar {
-    gap: 8px 12px;
-  }
-
-  .chip-group-label {
-    display: none;
-  }
-
   .chip {
     padding: 5px 8px;
   }
@@ -3456,47 +3387,6 @@ button.pt-row:hover {
 }
 
 /* ------------------------------------------------------------- at a glance toggle */
-.glance-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.glance-toggle:hover,
-.glance-toggle.open {
-  color: var(--text-1);
-  border-color: var(--border-strong);
-}
-
-.glance-toggle svg {
-  width: 10px;
-  height: 10px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  transition: transform 0.15s;
-}
-
-.glance-toggle.open svg {
-  transform: rotate(180deg);
-}
-
-.glance-dots {
-  display: inline-flex;
-  gap: 3px;
-}
 
 .glance-dot {
   width: 6px;
@@ -3511,10 +3401,6 @@ button.pt-row:hover {
 
 .glance-dot.tone-bearish {
   background: var(--down);
-}
-
-.quote-stats > .glance-toggle {
-  align-self: center;
 }
 
 /* ------------------------------------------------------------- maximized chart */
@@ -4623,9 +4509,6 @@ button.pt-row:hover {
 }
 
 /* ================================================================ Replay */
-.actions-row.replaying .chart-toolbar > .chip-group:first-child {
-  display: none;
-}
 
 .replay-btn.pressed {
   background: var(--warn);
@@ -5419,11 +5302,6 @@ button.pt-row:hover {
   white-space: nowrap;
 }
 
-.actions-row .chart-toolbar {
-  gap: 8px;
-  flex-wrap: nowrap;
-}
-
 .interval-select {
   padding: 0;
 }
@@ -5622,4 +5500,2098 @@ button.pt-row:hover {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--surface-1);
+}
+
+/* ================================================================ Chart-first layout
+   TradingView-style: one slim row above the chart, period and interval in a bar under it, and
+   everything else (price, numbers, similar stocks, pattern record, what-if) in the Details column. */
+.actions-row {
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.actions-row .tools {
+  gap: 6px;
+  min-width: 0;
+}
+
+.actions-row .tools > * {
+  flex: none;
+}
+
+@container workspace (max-width: 900px) {
+  .actions-row .label-long {
+    display: none;
+  }
+
+  .actions-row .label-short {
+    display: inline;
+  }
+}
+
+.actions-row .focus-btn {
+  margin-left: 0;
+}
+
+/* The stock in view: ticker, price, today's change. Opens search, like a symbol box. */
+
+/* Labels stay on the chart tools until the row really runs out of room. */
+.actions-row .tools .btn-label,
+.layout-toggle .btn-label {
+  display: inline;
+}
+
+.layout-toggle {
+  display: inline-flex;
+}
+
+.layout-toggle button {
+  width: auto;
+  height: 26px;
+  gap: 6px;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.layout-toggle button svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Replay and Compare get a tint of their own so they read as features, not chrome. */
+.tool-btn.replay-btn:not(.pressed) {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 9%, var(--surface-1));
+}
+
+.tool-btn.compare-btn:not(:disabled) {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-1));
+}
+
+.tool-btn.replay-btn svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+@container workspace (max-width: 1000px) {
+  .actions-row .tools .layout-toggle .btn-label {
+    display: none;
+  }
+
+  .actions-row .layout-toggle button {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+@container workspace (max-width: 740px) {
+  .actions-row .tools .btn-label {
+    display: none;
+  }
+
+  .actions-row .tool-btn {
+    padding: 0 9px;
+  }
+}
+
+@container workspace (max-width: 520px) {
+  .actions-row {
+    flex-wrap: wrap;
+  }
+
+  .actions-row .trade-btn {
+    margin-left: auto;
+  }
+
+  .actions-row .chart-actions.row {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}
+
+/* Period chips, candle interval, Image and Share (in the toolbar above the chart). */
+
+/* ------------------------------------------------------------- drawing tools, labelled
+   Every tool carries a one-word caption and a quick tooltip with its shortcut; the rail is
+   tinted so it reads as a toolbar at first glance. */
+.chart-panel.has-rail .chart-stage {
+  left: 54px;
+}
+
+.chart-actions.rail {
+  width: 54px;
+  gap: 2px;
+  padding: 8px 0;
+  overflow-y: auto;
+  overflow-x: visible;
+  scrollbar-width: none;
+}
+
+.chart-actions.rail::before {
+  content: none;
+}
+
+.draw-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.draw-label svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.chart-actions.rail .draw-label {
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 6px;
+  font-size: 10.5px;
+}
+
+.chart-actions.rail .draw-tools {
+  gap: 2px;
+  align-items: center;
+}
+
+.chart-actions.rail .draw-tools .icon-btn {
+  position: relative;
+  width: 46px;
+  height: 30px;
+}
+
+.chart-actions.rail .draw-tools .icon-btn:has(.tool-caption) {
+  height: 44px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tool-caption {
+  display: none;
+}
+
+.chart-actions.rail .tool-caption {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
+}
+
+.chart-actions.rail .draw-tools .icon-btn:not(:disabled) {
+  color: var(--accent-text);
+}
+
+.chart-actions.rail .draw-tools .icon-btn.pressed {
+  color: #fff;
+}
+
+.chart-actions.rail .draw-tools .divider {
+  width: 26px;
+}
+
+.chart-actions.rail .text-btn {
+  width: 46px;
+  font-size: 11px;
+  color: var(--accent-text);
+}
+
+/* Quick tooltip beside each rail button (the native title takes a second and looks like an error). */
+.chart-actions.rail [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  z-index: 6;
+  transform: translateY(-50%);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s ease-out;
+}
+
+.chart-actions.rail [data-tip]:hover::after,
+.chart-actions.rail [data-tip]:focus-visible::after {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+
+.chart-actions.rail {
+  overflow: visible;
+}
+
+.chart-actions.rail .tool-hint {
+  left: calc(100% + 12px);
+  top: auto;
+  bottom: 12px;
+}
+
+/* Phones: the same tools as a tinted, labelled row above the chart. */
+.chart-actions.row .draw-tools {
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 2px 4px;
+  align-items: center;
+}
+
+.chart-actions.row .draw-label {
+  padding: 0 6px 0 4px;
+}
+
+.chart-actions.row .draw-tools .icon-btn:not(:disabled) {
+  color: var(--accent-text);
+}
+
+.chart-actions.row .draw-tools .icon-btn.pressed {
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------- IN / US switch
+   One control with a caption, so it reads as a switch rather than two status badges. */
+.market-switch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-1);
+}
+
+.market-switch-label {
+  padding: 0 6px 0 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.market-switch-group .status-pill.market-switch {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.market-switch-group .status-pill.market-switch.selected {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent) inset;
+}
+
+.market-switch-group .status-pill.market-switch:hover:not(.selected) {
+  background: var(--surface-2);
+}
+
+@media (max-width: 1439px) {
+  .market-switch-label {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------- Details column
+   The price block, the numbers, and the sections that used to sit below the chart. */
+.details-panel .quote-header,
+.details-panel .quote-header.compact {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'title'
+    'price';
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+}
+
+.details-panel .quote-title {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.details-panel {
+  overflow-x: hidden;
+}
+
+.details-panel > * {
+  min-width: 0;
+}
+
+.details-panel .quote-title h1 {
+  flex: 0 1 auto;
+  max-width: calc(100% - 40px);
+  font-size: 17px;
+  white-space: normal;
+}
+
+.details-panel .quote-meta {
+  flex-basis: 100%;
+}
+
+.details-panel .quote-price-row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.details-panel .quote-price {
+  font-size: 26px;
+}
+
+.details-more {
+  /* Named like the chart area, so the sections' existing narrow-width rules apply in this column. */
+  container-type: inline-size;
+  container-name: workspace;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.details-more .card,
+.details-more .similar {
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.details-more .card h2,
+.details-more .similar h2 {
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.details-more > * + * {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------- welcome + tour */
+.welcome-buttons {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  .welcome-view-text {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+}
+
+.btn.ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.tour-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.tour-spot {
+  position: fixed;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 9999px rgba(4, 7, 14, 0.58);
+  pointer-events: none;
+  transition:
+    left 0.22s ease-out,
+    top 0.22s ease-out,
+    width 0.22s ease-out,
+    height 0.22s ease-out;
+}
+
+.tour-bubble {
+  position: fixed;
+  padding: 14px 16px 12px;
+  border-radius: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.tour-bubble h2 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+}
+
+.tour-bubble p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.tour-bubble .tour-count {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tour-spacer {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot {
+    transition: none;
+  }
+}
+
+/* The rail stays down to a phone-width chart (it costs width, the row would cost height). */
+@container workspace (min-width: 521px) {
+  .chart-actions.rail {
+    display: flex;
+  }
+
+  .chart-actions.row {
+    display: none;
+  }
+
+  .chart-panel.has-rail .chart-stage {
+    left: 54px;
+  }
+}
+
+@container workspace (max-width: 520px) {
+  .chart-actions.rail {
+    display: none;
+  }
+
+  .chart-actions.row {
+    display: flex;
+  }
+
+  .chart-panel.has-rail .chart-stage {
+    left: 0;
+  }
+}
+
+/* A narrow chart column: the symbol box keeps the ticker and today's change, the price is on the axis. */
+
+/* Short charts (a small laptop without the Details column): icons only in the rail, so Undo,
+   Redo and Delete stay inside the chart. The tooltips still name each tool. */
+@media (max-width: 1279px) and (max-height: 860px) {
+  .chart-actions.rail .tool-caption {
+    display: none;
+  }
+
+  .chart-actions.rail .draw-tools .icon-btn:has(.tool-caption) {
+    height: 32px;
+  }
+}
+
+@media (max-width: 520px) {
+  .welcome-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .welcome-buttons .btn {
+    flex: 1;
+  }
+}
+
+/* ================================================================ Colour with meaning
+   One solid blue per screen (the main action); everything else that is "selected" is a tint.
+   Blue = tools, amber = replay mode, violet = AI, green / red = gain and loss. */
+.view-tabs button,
+.view-tabs button:not(.active) {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.view-tabs button:not(.active):hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.view-tabs button.active {
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+
+.view-tabs button.active .view-sym {
+  color: var(--accent-text);
+  opacity: 0.8;
+}
+
+.chip.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent) inset;
+}
+
+/* Paper trade: the one solid button on the chart page. Flat, no glow. */
+.tool-btn.trade-btn,
+.tool-btn.trade-btn:hover:not(:disabled) {
+  background: var(--accent-fill);
+  box-shadow: none;
+  filter: none;
+}
+
+.tool-btn.trade-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-fill) 88%, #fff);
+}
+
+.tool-btn.trade-btn.pressed {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent-text);
+}
+
+/* Ask AI: violet tint everywhere; pressed only while its panel is open. */
+.ask-ai-btn,
+.ask-ai-btn.analyse-btn {
+  background: var(--ai-soft);
+  border: 1px solid var(--ai-border);
+  color: var(--text-1);
+}
+
+.ask-ai-btn svg {
+  fill: var(--ai);
+}
+
+.ask-ai-btn:hover {
+  border-color: var(--ai);
+}
+
+.ask-ai-btn.pressed {
+  background: color-mix(in srgb, var(--ai) 26%, var(--surface-1));
+  border-color: var(--ai);
+  color: var(--text-1);
+}
+
+.ask-ai-btn.pressed svg {
+  fill: var(--ai);
+}
+
+.side-tabs button[aria-selected='true']:last-of-type {
+  color: inherit;
+}
+
+/* Selected stock in the watchlist. */
+.wl-row.active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+/* Words with an explanation: a coloured dotted underline says "hover or tap me". */
+.help,
+.quote-stats dt .infotip-anchor span {
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+/* Markets: gainers and losers carry their meaning on the card. */
+.movers[aria-labelledby='mv-gainers'] {
+  border-top: 3px solid var(--up);
+}
+
+.movers[aria-labelledby='mv-losers'] {
+  border-top: 3px solid var(--down);
+}
+
+.movers[aria-labelledby='mv-gainers'] .card-head h2 {
+  color: var(--up);
+}
+
+.movers[aria-labelledby='mv-losers'] .card-head h2 {
+  color: var(--down);
+}
+
+/* Portfolio: gain and loss are felt on the card, not just read; zero stays neutral. */
+.pf-card.tone-up {
+  background: color-mix(in srgb, var(--up) 7%, var(--surface-1));
+  border-color: color-mix(in srgb, var(--up) 30%, var(--border));
+}
+
+.pf-card.tone-down {
+  background: color-mix(in srgb, var(--down) 7%, var(--surface-1));
+  border-color: color-mix(in srgb, var(--down) 30%, var(--border));
+}
+
+.num.flat {
+  color: var(--text-2);
+}
+
+.pf-card .pf-card-note {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Destructive actions say so before they are clicked. */
+.btn.danger-ghost {
+  background: none;
+  border-color: color-mix(in srgb, var(--down) 45%, transparent);
+  color: var(--down);
+}
+
+.btn.danger-ghost:hover {
+  background: var(--down-soft);
+}
+
+.btn.danger-btn {
+  background: var(--down-fill);
+  border-color: var(--down-fill);
+}
+
+/* ================================================================ Readability */
+.tp-side.buy.active,
+.tp-submit.buy {
+  background: var(--up-fill);
+  border-color: var(--up-fill);
+  color: #fff;
+}
+
+.tp-side.sell.active,
+.tp-submit.sell {
+  background: var(--down-fill);
+  border-color: var(--down-fill);
+  color: #fff;
+}
+
+.pattern-badge {
+  font-size: 11px;
+}
+
+.welcome-foot > span {
+  font-size: 12.5px;
+}
+
+@media (max-width: 860px) {
+  .quote-stats dt {
+    font-size: 11.5px;
+  }
+}
+
+.card-sub {
+  max-width: 78ch;
+  text-wrap: pretty;
+}
+
+.card h2,
+.similar h2 {
+  text-wrap: balance;
+}
+
+.welcome-features li {
+  text-wrap: pretty;
+}
+
+/* ================================================================ Buttons: hover, press, disabled */
+.btn {
+  color: var(--text-1);
+  transition:
+    background-color 0.12s ease-out,
+    border-color 0.12s ease-out,
+    transform 0.1s ease-out;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-fill) 88%, #fff);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn:active:not(:disabled),
+.tool-btn:active:not(:disabled),
+.chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled,
+.btn.primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tp-submit.buy:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--up-fill) 88%, #fff);
+}
+
+.tp-submit.sell:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--down-fill) 88%, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled),
+  .tool-btn:active:not(:disabled),
+  .chip:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ================================================================ Touch and small targets */
+.wl-remove {
+  width: 24px;
+  height: 24px;
+  font-size: 15px;
+}
+
+.sort-head {
+  min-height: 24px;
+}
+
+@media (pointer: coarse) {
+  .wl-remove {
+    opacity: 1;
+    width: 32px;
+    height: 32px;
+  }
+
+  .actions-row .tool-btn,
+  .actions-row .layout-toggle button,
+  .chart-actions.row .draw-tools .icon-btn {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* ================================================================ Scroll cues */
+.index-strip {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+
+.similar-row {
+  padding: 2px;
+  margin: -2px;
+}
+
+.news-list {
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
+}
+
+@media (max-width: 1180px) {
+  .news-list {
+    mask-image: none;
+  }
+}
+
+@container workspace (max-width: 940px) {
+  .news-list {
+    mask-image: none;
+  }
+}
+
+/* Toasts sit above the chart's time axis, not on it. */
+.toast {
+  bottom: 72px;
+}
+
+/* ================================================================ Skip link */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-fill);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+/* ================================================================ Replay inputs, styled like the trade panel */
+.rp-date input,
+.rp-qty input {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: inherit;
+}
+
+.rp-date input {
+  width: 150px;
+}
+
+.rp-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.rp-qty input {
+  width: 80px;
+}
+
+.rp-date input:focus,
+.rp-qty input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Working orders: the placed time sits under the stock, so its sort button sits under "Stock" too. */
+.pt-row.orders .sort-pair {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tr-toggle.on {
+  color: var(--text-2);
+}
+
+.chat-advanced summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.chat-advanced[open] summary {
+  margin-bottom: 8px;
+}
+
+/* Selected options in segmented controls are tints too, so the page's one solid button stands out. */
+.segmented button.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent) inset;
+}
+
+.tool-btn.trade-btn.pressed:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-1));
+  color: var(--accent-text);
+}
+
+/* Four-chart layout: its how-to lives in a small "?" beside the toggle, not a line of its own. */
+.mtf-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: help;
+}
+
+.mtf-help:hover,
+.mtf-help:focus-visible {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+/* Narrow screens: the name and price stay above the chart; the numbers are behind Details. */
+
+.details-panel .quote-price-block {
+  justify-self: start;
+  align-items: flex-start;
+  text-align: left;
+}
+
+@container workspace (max-width: 620px) {
+  .quote-header.compact {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'title'
+      'price';
+  }
+}
+
+/* ================================================================ Chart page: tight vertical rhythm
+   Toolbar and chart sit close together so the chart takes the height. */
+.workspace.chart-view {
+  gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 6px;
+}
+
+.workspace.chart-view .chart-resizer {
+  height: 10px;
+  margin: -6px 0 -4px;
+}
+
+.workspace.chart-view .actions-row .tool-btn {
+  height: 32px;
+}
+
+/* ================================================================ Chart toolbar: base sizes
+   Spacing, chip padding, the interval box and Image / Share. The layout itself (one bar or two,
+   item order, which labels show) is set in "Chart-terminal toolbar" further down. */
+.workspace.chart-view .actions-row {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  column-gap: 6px;
+}
+
+.workspace.chart-view .actions-row .tools {
+  gap: 6px;
+}
+
+.workspace.chart-view .actions-row .chip-group {
+  padding: 2px;
+}
+
+.workspace.chart-view .actions-row .chip {
+  padding: 4px 7px;
+}
+
+.workspace.chart-view .actions-row .interval-select {
+  align-self: stretch;
+}
+
+.actions-row .share-tools {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.actions-row .share-tools .tool-btn {
+  color: var(--accent-text);
+}
+
+.actions-row .export-menu {
+  top: calc(100% + 6px);
+  bottom: auto;
+  right: 0;
+  left: auto;
+}
+
+/* Below a very wide chart area, Image, Share and the 1 / 4 chart switch show icons only (with
+   tooltips), so the whole toolbar fits on one line on a 1920px screen. */
+@container workspace (max-width: 1800px) {
+  .actions-row .share-tools .btn-label,
+  .actions-row .tools .layout-toggle .btn-label {
+    display: none;
+  }
+
+  .actions-row .layout-toggle button {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+/* Phones: base order (refined further down). */
+@container workspace (max-width: 520px) {
+
+  .actions-row .interval-select {
+    order: 5;
+  }
+
+  .actions-row .share-tools {
+    order: 5;
+    margin-left: auto;
+  }
+
+  .actions-row .chart-actions.row {
+    order: 6;
+  }
+}
+
+/* The interval box sizes to its longest option ("Monthly (n/a)"); the chosen one is short. */
+.workspace.chart-view .actions-row .interval-select select {
+  width: 98px;
+  text-overflow: ellipsis;
+}
+
+/* Phones: base order (refined further down). */
+@container workspace (max-width: 520px) {
+  .actions-row .tools {
+    order: 0;
+  }
+
+  .actions-row .trade-btn,
+  .actions-row .focus-btn {
+    order: 2;
+    margin-left: 0;
+  }
+
+  .actions-row .interval-select {
+    order: 3;
+  }
+
+  .actions-row .share-tools {
+    order: 3;
+    margin-left: auto;
+  }
+}
+
+/* Small laptops and tablets: Details as an icon and tighter gaps, so the toolbar stays two lines. */
+@container workspace (min-width: 521px) and (max-width: 760px) {
+
+  .workspace.chart-view .actions-row,
+  .workspace.chart-view .actions-row .tools {
+    column-gap: 4px;
+  }
+}
+
+/* ---------------------------------------------------------------- toolbar groups and breakpoints */
+.workspace.chart-view .actions-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  row-gap: 6px;
+  column-gap: 10px;
+}
+.actions-row > .row-break { order: 6; }
+.actions-row > .range-group { order: 7; }
+.actions-row > .tools { order: 8; }
+.actions-row > .chart-actions.row { order: 9; }
+.actions-row > .share-tools { order: 10; }
+
+.row-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.range-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.range-group {
+  align-items: stretch;
+}
+
+/* Wide chart area: full labels everywhere. */
+@container workspace (min-width: 1301px) {
+  .actions-row .share-tools .btn-label,
+  .actions-row .tools .layout-toggle .btn-label {
+    display: inline;
+  }
+
+  .actions-row .layout-toggle button {
+    width: auto;
+    padding: 0 9px;
+  }
+}
+
+
+@container workspace (max-width: 900px) {
+
+  .actions-row > .share-tools {
+    order: 4;
+  }
+
+  .workspace.chart-view .actions-row {
+    column-gap: 6px;
+  }
+}
+
+@container workspace (min-width: 521px) and (max-width: 760px) {
+  .actions-row .tools .menu-root > .tool-btn .btn-label {
+    display: none;
+  }
+}
+
+/* Phones: base order (refined further down). */
+@container workspace (max-width: 520px) {
+
+  .actions-row > .share-tools {
+    order: 8;
+    margin-left: 0;
+  }
+
+  .actions-row > .range-group {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .actions-row .range-group .period-chips {
+    flex: 1 1 100%;
+  }
+
+  .actions-row > .chart-actions.row {
+    order: 11;
+  }
+}
+
+.workspace.chart-view .actions-row > .share-tools {
+  margin-left: 0;
+}
+
+/* Spare width goes to labels rather than gaps. */
+@container workspace (min-width: 1080px) {
+  .actions-row .share-tools .btn-label {
+    display: inline;
+  }
+}
+
+@container workspace (min-width: 1200px) {
+  .actions-row .tools .layout-toggle .btn-label {
+    display: inline;
+  }
+
+  .actions-row .layout-toggle button {
+    width: auto;
+    padding: 0 9px;
+  }
+}
+
+/* Narrower chart areas: icons (with tooltips) and tighter period chips. */
+@container workspace (max-width: 900px) {
+  .actions-row .tools .btn-label {
+    display: none;
+  }
+
+  .workspace.chart-view .actions-row .chip {
+    padding: 4px 5px;
+  }
+
+  .workspace.chart-view .actions-row .interval-select select {
+    width: 88px;
+  }
+}
+
+/* Phones: base order (refined further down). */
+@container workspace (max-width: 520px) {
+
+  .actions-row > .range-group {
+    display: contents;
+  }
+
+  .actions-row .range-group .period-chips {
+    order: 7;
+    flex: 1 1 100%;
+  }
+
+  .actions-row .range-group .interval-select {
+    order: 4;
+  }
+
+  .actions-row > .share-tools {
+    order: 4;
+  }
+
+  .actions-row > .tools {
+    order: 8;
+  }
+
+  .actions-row > .row-break {
+    display: none;
+  }
+}
+
+@container workspace (max-width: 520px) {
+  .workspace.chart-view .actions-row,
+  .actions-row .share-tools {
+    column-gap: 4px;
+    gap: 4px;
+  }
+}
+
+/* ================================================================ Chart-terminal toolbar (layout)
+   Wide: one bar (stock box, period, interval, tools | Image, Share, Details, Paper trade, full
+   screen). Narrower: two bars, each a complete group. Labels appear only where they fit; the
+   name, price and status are on the chart itself (.chart-heading). */
+.workspace.chart-view .actions-row {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 6px;
+}
+
+.workspace.chart-view .actions-row > * {
+  order: 0;
+  margin-left: 0;
+}
+
+.workspace.chart-view .actions-row > .tb-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.workspace.chart-view .actions-row > .tb-spacer.b,
+.workspace.chart-view .actions-row > .row-break {
+  display: none;
+}
+
+.workspace.chart-view .actions-row > .range-group {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.symbol-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+
+.symbol-box:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+
+.symbol-box svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 2;
+}
+
+.symbol-box b {
+  font-weight: 700;
+}
+
+.symbol-box .sb-name {
+  display: none;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-3);
+}
+
+/* Default (one bar at ~1100px): icons only for the tools, Image, Share and Details. */
+.workspace.chart-view .actions-row .tools .btn-label,
+.workspace.chart-view .actions-row .share-tools .btn-label {
+  display: none;
+}
+
+.workspace.chart-view .actions-row .tools .tool-btn,
+.workspace.chart-view .actions-row .share-tools .tool-btn {
+  padding: 0 9px;
+}
+
+.workspace.chart-view .actions-row .layout-toggle button {
+  width: 30px;
+  padding: 0;
+}
+
+/* Wider: words come back, most useful first. */
+@container workspace (min-width: 1240px) {
+  .symbol-box .sb-name {
+    display: inline;
+  }
+}
+
+@container workspace (min-width: 1380px) {
+  .workspace.chart-view .actions-row .tools .btn-label {
+    display: inline;
+  }
+
+  .workspace.chart-view .actions-row .tools .tool-btn {
+    padding: 0 11px;
+  }
+}
+
+@container workspace (min-width: 1480px) {
+  .workspace.chart-view .actions-row .share-tools .btn-label {
+    display: inline;
+  }
+}
+
+/* Narrower: two bars. Bar 1: stock, period, interval | Paper trade, full screen.
+   Bar 2: chart tools (with words, there's room) | Image, Share, Details. */
+@container workspace (max-width: 1060px) {
+  .workspace.chart-view .actions-row > .symbol-box { order: 1; }
+  .workspace.chart-view .actions-row > .range-group { order: 2; }
+  .workspace.chart-view .actions-row > .tb-spacer.a { order: 3; }
+  .workspace.chart-view .actions-row > .trade-btn,
+  .workspace.chart-view .actions-row > .focus-btn { order: 4; }
+  .workspace.chart-view .actions-row > .row-break { order: 5; display: block; flex-basis: 100%; height: 0; }
+  .workspace.chart-view .actions-row > .tools { order: 6; }
+  .workspace.chart-view .actions-row > .chart-actions.row { order: 7; }
+  .workspace.chart-view .actions-row > .tb-spacer.b { order: 8; display: block; }
+  .workspace.chart-view .actions-row > .share-tools { order: 9; }
+}
+
+@container workspace (min-width: 700px) and (max-width: 1060px) {
+  .workspace.chart-view .actions-row .tools .btn-label {
+    display: inline;
+  }
+}
+
+@container workspace (min-width: 760px) and (max-width: 1060px) {
+  .workspace.chart-view .actions-row .share-tools .btn-label {
+    display: inline;
+  }
+}
+
+@container workspace (max-width: 760px) {
+  .workspace.chart-view .actions-row .label-long {
+    display: none;
+  }
+
+  .workspace.chart-view .actions-row .label-short {
+    display: inline;
+  }
+
+  .workspace.chart-view .actions-row .chip {
+    padding: 4px 5px;
+  }
+
+  .workspace.chart-view .actions-row .interval-select select {
+    width: 88px;
+  }
+}
+
+/* Phones: stock | Details, Trade, full screen; then the periods; then interval, tools, Image,
+   Share; then the drawing tools. The 4-chart layout is too cramped on a phone. */
+@container workspace (max-width: 520px) {
+  .workspace.chart-view .actions-row {
+    column-gap: 4px;
+  }
+
+  .workspace.chart-view .actions-row > .symbol-box { order: 1; }
+  .workspace.chart-view .actions-row > .tb-spacer.a { order: 2; }
+  .workspace.chart-view .actions-row > .trade-btn,
+  .workspace.chart-view .actions-row > .focus-btn { order: 3; }
+  .workspace.chart-view .actions-row > .row-break { display: none; }
+  .workspace.chart-view .actions-row > .range-group { display: contents; }
+  .workspace.chart-view .actions-row .range-group .period-chips { order: 5; flex: 1 1 100%; }
+  .workspace.chart-view .actions-row .range-group .interval-select { order: 6; }
+  .workspace.chart-view .actions-row > .tools { order: 6; }
+  .workspace.chart-view .actions-row > .tb-spacer.b { order: 7; display: block; }
+  .workspace.chart-view .actions-row > .share-tools { order: 8; }
+  .workspace.chart-view .actions-row > .chart-actions.row { order: 9; flex: 1 1 100%; }
+
+  .workspace.chart-view .actions-row .tools .btn-label,
+  .workspace.chart-view .actions-row .share-tools .btn-label {
+    display: none;
+  }
+
+  .workspace.chart-view .actions-row .layout-toggle {
+    display: none;
+  }
+
+  .workspace.chart-view .actions-row > .trade-btn {
+    padding: 0 10px;
+  }
+}
+
+/* ------------------------------------------------------------- the stock, on the chart */
+.chart-overlay-top {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  max-width: calc(100% - 96px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.chart-overlay-top .chart-legend {
+  position: static;
+  max-width: none;
+}
+
+.chart.compact .chart-overlay-top {
+  top: 8px;
+  left: 10px;
+}
+
+.chart-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.chart-heading .ch-name,
+.chart-heading .ch-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.chart-heading .ch-change {
+  font-weight: 600;
+}
+
+.chart-heading .ch-change.up {
+  color: var(--up);
+}
+
+.chart-heading .ch-change.down {
+  color: var(--down);
+}
+
+.chart-heading .freshness {
+  font-size: 12px;
+}
+
+/* 1 chart / 4 charts: icons (with tooltips) unless the chart area is very wide. */
+.workspace.chart-view .actions-row .tools .layout-toggle .btn-label {
+  display: none;
+}
+
+@container workspace (min-width: 1600px) {
+  .workspace.chart-view .actions-row .tools .layout-toggle .btn-label {
+    display: inline;
+  }
+
+  .workspace.chart-view .actions-row .layout-toggle button {
+    width: auto;
+    padding: 0 9px;
+  }
+}
+
+/* One bar: stock, period, interval, tools | Image, Share, Details, Paper trade, full screen. */
+@container workspace (min-width: 1061px) {
+  .workspace.chart-view .actions-row > .symbol-box { order: 1; }
+  .workspace.chart-view .actions-row > .range-group { order: 2; }
+  .workspace.chart-view .actions-row > .tools { order: 3; }
+  .workspace.chart-view .actions-row > .tb-spacer.a { order: 4; }
+  .workspace.chart-view .actions-row > .share-tools { order: 5; }
+  .workspace.chart-view .actions-row > .trade-btn { order: 7; }
+  .workspace.chart-view .actions-row > .focus-btn { order: 8; }
+}
+
+@container workspace (min-width: 600px) and (max-width: 1060px) {
+  .workspace.chart-view .actions-row .tools .btn-label {
+    display: inline;
+  }
+
+  .workspace.chart-view .actions-row .tools .tool-btn {
+    padding: 0 11px;
+  }
+}
+
+/* Phones: the heading on the chart keeps to name, price and change. */
+@container workspace (max-width: 520px) {
+  .chart-heading .ch-meta,
+  .chart-heading .freshness {
+    display: none;
+  }
+
+  .chart-heading .ch-name,
+  .chart-heading .ch-price {
+    font-size: 14px;
+  }
+}
+
+@container workspace (max-width: 520px) {
+  .workspace.chart-view .actions-row > .trade-btn { order: 4; }
+  .workspace.chart-view .actions-row > .focus-btn { order: 4; }
+}
+
+/* ================================================================ Market ticker (marquee)
+   Two identical groups slide left by exactly one group's width, so the loop has no seam.
+   Pauses on hover and keyboard focus; stands still for reduced motion. */
+.index-strip.marquee {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ticker var(--marquee-s, 70s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-group {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding-right: 18px;
+}
+
+.index-strip.marquee:hover .marquee-track,
+.index-strip.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-strip.marquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  .marquee-group[aria-hidden] {
+    display: none;
+  }
+}
+
+/* Full-screen chart: the site's top bar goes too; the toolbar's exit button, Esc or F bring it back. */
+.focus-mode .topbar {
+  display: none;
+}
+
+/* One-bar toolbar never wraps: every button keeps its size and the stock box's company name gives
+   way (ellipsis) when space runs out, e.g. "Reliance Industries Limited". */
+.symbol-box b {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.symbol-box .sb-name {
+  min-width: 0;
+  max-width: 200px;
+}
+
+@container workspace (min-width: 1061px) {
+  .workspace.chart-view .actions-row {
+    flex-wrap: nowrap;
+  }
+
+  .workspace.chart-view .actions-row > * {
+    flex-shrink: 0;
+  }
+
+  .workspace.chart-view .actions-row > .tb-spacer.a {
+    flex: 1 1 0;
+  }
+
+  .workspace.chart-view .actions-row > .symbol-box {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Two bars / phone: the stock box shows the code only, capped so bar 1 never spills over. */
+@container workspace (max-width: 1060px) {
+  .workspace.chart-view .actions-row > .symbol-box {
+    max-width: 160px;
+  }
+}
+
+.symbol-box svg,
+.symbol-box b {
+  flex-shrink: 0;
+}
+
+.symbol-box .sb-name {
+  flex: 0 1 auto;
+}
+
+/* GitHub link in the top bar: same size as the ? and theme buttons. */
+.github-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.github-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.github-btn:hover,
+.github-btn:focus-visible {
+  color: var(--text-1);
+}
+
+
+
+/* What-if table in a narrow column (the Details panel): the name gets its own line, then worth,
+   gain and yearly return side by side, so nothing runs together or wraps mid-number. */
+@container workspace (max-width: 380px) {
+  .pt-row.wi-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px;
+    row-gap: 2px;
+  }
+
+  .pt-row.wi-row > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .pt-row.wi-row.pt-head > :first-child {
+    display: none;
+  }
+
+  .pt-row.wi-row > .num-col {
+    white-space: nowrap;
+  }
+
+  .pt-row.wi-row .bd-pct {
+    display: block;
+  }
+}
+
+/* ================================================================ Meet the developer (GitHub button)
+   A centred dialog: who built the site, then large rows for Portfolio, LinkedIn and GitHub. */
+.github-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.github-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.github-btn:hover,
+.github-btn:focus-visible,
+.github-btn.pressed {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+.dev-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 7, 14, 0.6);
+  animation: dev-fade 0.14s ease-out;
+}
+
+@keyframes dev-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.dev-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 26px 26px 24px;
+  border-radius: 18px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  animation: dev-rise 0.16s ease-out;
+}
+
+@keyframes dev-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dev-backdrop,
+  .dev-card {
+    animation: none;
+  }
+}
+
+.dev-card h2 {
+  margin: 0;
+  padding-right: 44px;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+
+.dev-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.dev-close:hover,
+.dev-close:focus-visible {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+.dev-close svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.dev-name {
+  margin: 14px 0 4px;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--accent-text);
+}
+
+.dev-role {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.dev-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dev-links a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  text-decoration: none;
+  transition:
+    border-color 0.12s ease-out,
+    background-color 0.12s ease-out,
+    transform 0.1s ease-out;
+}
+
+.dev-links a:hover,
+.dev-links a:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--accent-soft);
+}
+
+.dev-links a:active {
+  transform: translateY(1px);
+}
+
+.dev-ico-wrap {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.dev-ico {
+  width: 18px;
+  height: 18px;
+}
+
+.dev-ico.fill {
+  fill: currentColor;
+}
+
+.dev-ico.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.dev-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.dev-text b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dev-text span {
+  font-size: 12px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dev-out {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Footer: name, then small icon links. */
+.footer .credit .credit-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.footer .credit .credit-links a {
+  display: inline-flex;
+  color: var(--text-2);
+}
+
+.footer .credit .credit-links a:hover,
+.footer .credit .credit-links a:focus-visible {
+  color: var(--accent-text);
+}
+
+.footer .credit .credit-links .dev-ico {
+  width: 15px;
+  height: 15px;
+}
+
+/* ================================================================ Watchlist inside the Details column
+   Top: the watchlist (scrolls on its own, up to ~45% of the column). Below: the stock's details. */
+.details-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.details-split > .details-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.details-watchlist {
+  flex: 0 1 auto;
+  max-height: 45%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.details-watchlist .watchlist {
+  height: auto;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1;
+}
+
+.details-watchlist .wl-head {
+  padding: 10px 10px 8px 14px;
+}
+
+/* ================================================================ Resizable side panel (wide screens) */
+@media (min-width: 1280px) {
+  .body.with-trade {
+    grid-template-columns: minmax(0, 1fr) var(--side-w, 320px);
+  }
+
+  .body.with-sidebar.with-trade {
+    grid-template-columns: 300px minmax(0, 1fr) var(--side-w, 320px);
+  }
+}
+
+.trade-dock {
+  position: sticky;
+}
+
+.side-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  z-index: 6;
+  width: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.side-resizer-bar {
+  width: 3px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  opacity: 0;
+  transition: opacity 0.12s ease-out, background-color 0.12s ease-out;
+}
+
+.trade-dock:hover .side-resizer-bar {
+  opacity: 1;
+}
+
+.side-resizer:hover .side-resizer-bar,
+.side-resizer:focus-visible .side-resizer-bar,
+.resizing-side .side-resizer-bar {
+  opacity: 1;
+  height: 64px;
+  background: var(--accent);
+}
+
+.side-resizer:focus-visible {
+  outline: none;
+}
+
+/* While dragging: no text selection, and the col-resize cursor everywhere. */
+.resizing-side,
+.resizing-side * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* "Watchlist" title above the list picker. */
+.wl-title {
+  margin: 0;
+  padding: 12px 14px 0;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.wl-title + .wl-head {
+  padding-top: 6px;
+}
+
+.details-watchlist .wl-title {
+  padding-top: 10px;
+}
+
+/* The watchlist & details button shows when its panel is open. */
+.sidebar-toggle[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+/* The watchlist scrolls inside its own part of the Details column, never over the details below. */
+.details-watchlist {
+  overflow: hidden;
+}
+
+.details-watchlist .watchlist {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.details-watchlist .wl-list {
+  min-height: 0;
 }

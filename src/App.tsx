@@ -1,20 +1,23 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AppearanceMenu } from './components/AppearanceMenu.tsx';
-import { ChartActions, TextNoteInput } from './components/ChartActions.tsx';
-import { ChartSummary, GlanceToggle } from './components/ChartSummary.tsx';
+import { DrawingTools, ChartShare, TOOL_KEYS, TextNoteInput } from './components/DrawingTools.tsx';
+import { Tour, type TourStep } from './components/Tour.tsx';
+import { DeveloperCard, GithubIcon, GlobeIcon, LINKEDIN_URL, LinkedInIcon, PORTFOLIO_URL, REPO_URL } from './components/DeveloperCard.tsx';
+import { SIDE_DEFAULT, SIDE_MAX, SIDE_MIN, SideResizer } from './components/SideResizer.tsx';
 import { summarize } from './lib/summary.ts';
 import { StockDetails } from './components/StockDetails.tsx';
 import { WIDE_QUERY, useMediaQuery } from './hooks/useMediaQuery.ts';
 import type { TextRequest } from './components/drawingController.ts';
-import { ChartToolbar } from './components/ChartToolbar.tsx';
-import { IndexStrip, STRIP_INDICES } from './components/IndexStrip.tsx';
+import { INTERVAL_NAMES, IntervalSelect, PeriodChips } from './components/RangeControls.tsx';
+import { Freshness } from './components/QuoteHeader.tsx';
+import { IndexStrip, STRIP_EXTRAS, STRIP_INDICES } from './components/IndexStrip.tsx';
 import { InfoTip } from './components/InfoTip.tsx';
 import { MarketPulse } from './components/MarketPulse.tsx';
 import { TradePanel } from './components/TradePanel.tsx';
 import { useChat } from './hooks/useChat.ts';
 import { useChatTools } from './hooks/useChatTools.ts';
 import type { CompareScale, TradeLine, TradeMark } from './components/PriceChart.tsx';
-import { MarketStatusPill } from './components/MarketStatusPills.tsx';
+import { MarketStatusPill } from './components/MarketStatusPill.tsx';
 import { DEFAULT_FRAMES, upgradeFrames, type Frame } from './lib/frames.ts';
 
 // Loaded on demand, so the Markets landing page doesn't download the chart library or panels it doesn't show.
@@ -27,7 +30,6 @@ const WhatIf = lazy(() => import('./components/WhatIf.tsx').then((m) => ({ defau
 const ReplayBar = lazy(() => import('./components/ReplayBar.tsx').then((m) => ({ default: m.ReplayBar })));
 const Welcome = lazy(() => import('./components/Welcome.tsx').then((m) => ({ default: m.Welcome })));
 import { OverlayMenu } from './components/OverlayMenu.tsx';
-import { QuoteHeader } from './components/QuoteHeader.tsx';
 import { SearchPalette, rememberRecent, type PaletteAction, type SearchMode } from './components/SearchPalette.tsx';
 import { POPULAR } from './lib/search.ts';
 import { SimilarStocks } from './components/SimilarStocks.tsx';
@@ -49,7 +51,7 @@ import { useQuotes } from './hooks/useQuotes.ts';
 import { useWatchlists } from './hooks/useWatchlists.ts';
 import { chartPng, copyImage, downloadBlob } from './lib/chartImage.ts';
 import { encodeDrawings, newId, type DrawTool } from './lib/drawings.ts';
-import { digitsFor } from './lib/format.ts';
+import { digitsFor, formatChange, formatPct, formatPrice } from './lib/format.ts';
 import { decodeLink, encodeLink, type LinkState } from './lib/shareUrl.ts';
 import { previousSession, supportResistance, type Level } from './lib/levels.ts';
 import { marketOf, sessionKeyFn } from './lib/markets.ts';
@@ -84,16 +86,17 @@ interface Prefs {
   tradeOpen: boolean;
   /** Which tab the side panel shows. */
   sideTab: 'trade' | 'chat';
-  /** "At a glance" summary expanded under the quote header. */
-  glance: boolean;
   /** On wide screens, keep the stock's numbers in a Details column on the right of the chart. */
   details: boolean;
   /** Chart height the user dragged to; null fills the window. */
   chartHeight: number | null;
+  /** Side panel width the user dragged to (wide screens); null is the default. */
+  sideWidth: number | null;
 }
 
 const PREFS_KEY = 'smv.chart';
 const NO_COMPARE: never[] = [];
+const STRIP_SYMBOLS_EXTRA = STRIP_EXTRAS.map((x) => x.symbol);
 
 function inIndia(): boolean {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -121,9 +124,9 @@ const DEFAULT_PREFS: Prefs = {
   lastSymbol: {},
   tradeOpen: false,
   sideTab: 'trade',
-  glance: false,
   details: true,
   chartHeight: null,
+  sideWidth: null,
 };
 
 /** Accepts prefs saved by older versions (Phase 1 saved only symbol/period/interval). */
@@ -140,10 +143,10 @@ function loadPrefs(): Prefs {
   if (typeof raw.sidebar === 'boolean') p.sidebar = raw.sidebar;
   // The last-used tab is deliberately not restored: returning visitors also start on the chart.
   if (typeof raw.tradeOpen === 'boolean') p.tradeOpen = raw.tradeOpen;
-  if (typeof raw.glance === 'boolean') p.glance = raw.glance;
   if (typeof raw.details === 'boolean') p.details = raw.details;
   if (raw.compareScale === 'max' || raw.compareScale === 'change') p.compareScale = raw.compareScale;
   if (typeof raw.chartHeight === 'number' && Number.isFinite(raw.chartHeight)) p.chartHeight = Math.min(CHART_MAX, Math.max(CHART_MIN, Math.round(raw.chartHeight)));
+  if (typeof raw.sideWidth === 'number' && Number.isFinite(raw.sideWidth)) p.sideWidth = Math.min(SIDE_MAX, Math.max(SIDE_MIN, Math.round(raw.sideWidth)));
   if (raw.sideTab === 'trade' || raw.sideTab === 'chat') p.sideTab = raw.sideTab;
   if (raw.lastSymbol && typeof raw.lastSymbol === 'object') {
     const ls = raw.lastSymbol as Record<string, unknown>;
@@ -211,6 +214,10 @@ export function App() {
   // The welcome guide opens on the first visit, and from the ? button later.
   const [welcome, setWelcome] = useState(() => !load('smv.welcomed', false, (v): v is boolean => typeof v === 'boolean'));
   const [attention, setAttention] = useState(false);
+  const [touring, setTouring] = useState(false);
+  // Below 1280px there is no Details column; Details opens over the page like Trade does.
+  const [detailsSheet, setDetailsSheet] = useState(false);
+  const startTourRef = useRef<() => void>(() => {});
   const closeWelcome = useCallback(() => {
     setWelcome(false);
     save('smv.welcomed', true);
@@ -274,7 +281,10 @@ export function App() {
     () => [...STRIP_INDICES.map((i) => i.symbol), symbol, ...wl.active.symbols, ...peers, ...paper.watchSymbols],
     [symbol, wl.active.symbols, peers, paper.watchSymbols],
   );
-  const { quotes } = useQuotes(quoteSymbols);
+  const { quotes: liveQuotes } = useQuotes(quoteSymbols);
+  // The ticker's extra markets (rates, currencies, commodities): one batch every 2 minutes.
+  const { quotes: extraQuotes } = useQuotes(STRIP_SYMBOLS_EXTRA, { liveMs: 120_000 });
+  const quotes = useMemo(() => ({ ...extraQuotes, ...liveQuotes }), [extraQuotes, liveQuotes]);
   useEffect(() => paper.feed(quotes), [quotes, paper.feed]);
 
   // This stock's fills, working orders and average cost, for the chart.
@@ -409,7 +419,12 @@ export function App() {
       if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable) return;
       if (document.querySelector('.palette-backdrop')) return;
       const mod = e.metaKey || e.ctrlKey;
-      if (e.key === 'Escape') {
+      const shortcut = e.altKey && !mod && !replayOn ? TOOL_KEYS[e.code] : undefined;
+      if (shortcut) {
+        e.preventDefault();
+        setTool((cur) => (cur === shortcut ? null : shortcut));
+        setSelectedId(null);
+      } else if (e.key === 'Escape') {
         if (tool) setTool(null);
         else setSelectedId(null);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
@@ -427,7 +442,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [prefs.view, prefs.layout, tool, selectedId, draw]);
+  }, [prefs.view, prefs.layout, tool, selectedId, draw, replayOn]);
 
   // F toggles the maximized chart; Esc leaves it once nothing else (a drawing tool, a selection) wants Esc.
   useEffect(() => {
@@ -457,8 +472,16 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = quote?.price != null ? `${symbol.replace(/\.(NS|BO)$/, '')} ${quote.price.toFixed(2)} · StockMarketView` : 'StockMarketView';
-  }, [symbol, quote?.price]);
+    const m = prefs.market === 'IN' ? 'India' : 'US';
+    document.title =
+      prefs.view === 'markets'
+        ? `${m} markets · StockMarketView`
+        : prefs.view === 'portfolio'
+          ? `${m} portfolio · StockMarketView`
+          : quote?.price != null
+            ? `${symbol.replace(/\.(NS|BO)$/, '')} ${quote.price.toFixed(2)} · StockMarketView`
+            : 'StockMarketView';
+  }, [symbol, quote?.price, prefs.view, prefs.market]);
 
   const watched = wl.active.symbols.includes(symbol);
   const appearance = useAppearance();
@@ -469,6 +492,7 @@ export function App() {
       { id: 'view-portfolio', label: 'Go to Portfolio', keywords: 'paper trading holdings positions p&l account', run: () => update({ view: 'portfolio' }) },
       { id: 'replay', label: replayOn ? 'Exit replay' : `Replay ${symbol.replace(/\.(NS|BO)$/, '')} candle by candle`, keywords: 'replay practice backtest history past step', run: () => { update({ view: 'chart', layout: 'single' }); setReplayOn((v) => !v); } },
       { id: 'help', label: 'What can this site do?', keywords: 'help about welcome guide tour features', run: () => setWelcome(true) },
+      { id: 'tour', label: 'Show me around (quick tour)', keywords: 'tour guide help walkthrough where', run: () => startTourRef.current() },
       { id: 'focus', label: focus ? 'Exit full-screen chart' : 'Maximize chart', keywords: 'full screen fullscreen focus expand zoom', run: () => { update({ view: 'chart' }); setFocus((f) => !f); } },
       { id: 'trade', label: prefs.tradeOpen && prefs.sideTab === 'trade' ? 'Close trade panel' : `Paper trade ${symbol}`, keywords: 'buy sell order ticket paper', run: () => update((p) => ({ view: 'chart', tradeOpen: !(p.tradeOpen && p.sideTab === 'trade'), sideTab: 'trade' })) },
       { id: 'chat', label: 'Ask AI (chat with your charts)', keywords: 'chat gemini ai assistant bot voice question help', run: () => update({ tradeOpen: true, sideTab: 'chat' }) },
@@ -572,8 +596,18 @@ export function App() {
   // above the chart to the name and price. Trade and Ask AI share that column as tabs.
   const wide = useMediaQuery(WIDE_QUERY);
   const detailsOn = wide && prefs.view === 'chart' && prefs.details && !focusMode && !replay;
-  const detailsShown = detailsOn && !tradeVisible;
+  const sheetOn = !wide && detailsSheet && prefs.view === 'chart' && !replay;
+  const detailsShown = (detailsOn || sheetOn) && !tradeVisible;
+  // Details is always offered beside Trade and Ask AI on the chart page, even after its column was closed.
+  const detailsTab = prefs.view === 'chart' && !replay && !focusMode;
+  const closeSide = () => {
+    setDetailsSheet(false);
+    update({ tradeOpen: false });
+  };
   const sideVisible = tradeVisible || detailsShown;
+  // Wide chart page with the Details column: the watchlist moves into that column (as on
+  // TradingView), so the chart gets the left sidebar's 300px.
+  const showLeftWatchlist = prefs.sidebar && !focusMode && !detailsOn;
   const sideActive: 'details' | 'trade' | 'chat' = tradeVisible ? sideTab : 'details';
   const replayTrades = useMemo<TradeMark[]>(() => (replay ? replay.account.trades.map((t) => ({ t: t.t, side: t.side, qty: t.qty })) : []), [replay?.account.trades]);
   const replayLines = useMemo<TradeLine[]>(() => (replay && replay.account.qty ? [{ price: replay.account.avg, title: `Avg cost (${replay.account.qty})`, kind: 'avg' }] : []), [replay?.account.qty, replay?.account.avg]);
@@ -604,18 +638,30 @@ export function App() {
 
   const glanceParts = useMemo(() => (chart.status === 'ready' ? summarize(chart.candles, interval, quote?.high52) : []), [chart.status, chart.candles, interval, quote?.high52]);
   useStickyPanels();
-  useFillHeight(chartPanel, CHART_MIN, (focusMode ? 12 : 16) + 14, [prefs.view, layout, chart.status === 'error', focusMode], prefs.chartHeight);
+  // Room below the chart: the resize grip, then the page gap.
+  useFillHeight(chartPanel, CHART_MIN, (focusMode ? 8 : 6) + 12, [prefs.view, layout, chart.status === 'error', focusMode, prefs.compare.length > 0, detailsOn], prefs.chartHeight);
 
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
-  const panel = (onClose?: () => void) => (
-    <WatchlistPanel wl={wl} quotes={quotes} patterns={badges} current={symbol} onSelect={selectSymbol} onAdd={() => setSearch('watchlist')} onClose={onClose} />
+  const panel = (onClose?: () => void, onPicked?: () => void) => (
+    <WatchlistPanel
+      wl={wl}
+      quotes={quotes}
+      patterns={badges}
+      current={symbol}
+      onSelect={(s) => {
+        selectSymbol(s);
+        onPicked?.();
+      }}
+      onAdd={() => setSearch('watchlist')}
+      onClose={onClose}
+    />
   );
 
   // Drawing tools: a slim rail down the chart's left edge (a row above it on phones, via CSS).
   const showDrawTools = layout === 'single' && chart.status !== 'error' && !replay;
   const drawTools = (variant: 'row' | 'rail') => (
-              <ChartActions
+              <DrawingTools
                 variant={variant}
                 tool={tool}
                 onTool={(t) => {
@@ -636,25 +682,69 @@ export function App() {
                   draw.clear();
                   setSelectedId(null);
                 }}
-                onDownload={onDownload}
-                onCopyImage={onCopyImage}
-                onShare={onShare}
               />
+  );
+
+  // Name, price and status drawn on the chart (top left), as on TradingView: no row of their own.
+  const quoteDigits = quote ? digitsFor(quote.priceHint, quote.price) : 2;
+  const chartHeading = quote ? (
+    <>
+      <span className="ch-name">{quote.name}</span>
+      <span className="ch-meta">
+        {symbol.replace(/\.(NS|BO)$/, '').replace(/^\^/, '')} · {quote.exchange || (marketOf(symbol) === 'IN' ? 'India' : 'US')} · {INTERVAL_NAMES[interval]}
+      </span>
+      <b className="ch-price num">{formatPrice(quote.price, quote.currency, quoteDigits)}</b>
+      <span className={`ch-change num ${quote.change == null ? '' : quote.change >= 0 ? 'up' : 'down'}`}>
+        {formatChange(quote.change, quote.currency, quoteDigits)} ({formatPct(quote.changePct)})
+      </span>
+      <Freshness symbol={symbol} lastUpdated={chart.lastUpdated} refreshError={chart.error && chart.status === 'ready' ? chart.error : null} quote={quote} />
+    </>
+  ) : null;
+
+  // "Show me around": each step points at a control; ones not on screen at this width are skipped.
+  const tourSteps: TourStep[] = [
+    { target: '[data-tour="draw"]', title: 'Draw on the chart', text: 'Trend lines, price levels, boxes, Fibonacci and notes. They stay in this browser, and Share sends them with the link.' },
+    { target: '[data-tour="draw-row"]', title: 'Draw on the chart', text: 'Trend lines, price levels, boxes, Fibonacci and notes. They stay in this browser, and Share sends them with the link.' },
+    { target: '[data-tour="tools"]', title: 'Chart tools', text: 'Add indicators, compare with other stocks or the NIFTY 50, replay past candles to practise, or see four timeframes at once.' },
+    { target: '[data-tour="footbar"]', title: 'Period and candle size', text: 'Pick how far back to look (1 day to Max) and how long each candle is.' },
+    { target: '[data-tour="side"]', title: 'Details, Trade and Ask AI', text: 'Key numbers in plain English, how patterns did on this stock, similar stocks and a SIP calculator. Practise trading or ask the AI from the tabs.' },
+    { target: '[data-tour="market"]', title: 'India or US', text: 'Switch the whole site between Indian and US stocks.' },
+  ];
+  const startTour = () => {
+    setWelcome(false);
+    save('smv.welcomed', true);
+    update({ view: 'chart', layout: 'single' });
+    setFocus(false);
+    setReplayOn(false);
+    // After the chart page has rendered, so every target is in place.
+    setTimeout(() => setTouring(true), 350);
+  };
+  startTourRef.current = startTour;
+
+  const below = layout === 'single' && !focusMode && (
+    <>
+      <SimilarStocks
+        peers={peers}
+        basis={peerBasis}
+        quotes={quotes}
+        comparing={prefs.compare}
+        canCompare={prefs.compare.length < MAX_COMPARE}
+        onOpen={selectSymbol}
+        onCompare={(s) => update((p) => ({ compare: p.compare.includes(s) ? p.compare.filter((c) => c !== s) : [...p.compare, s].slice(0, MAX_COMPARE) }))}
+      />
+      <Suspense fallback={null}>
+        <PatternTrackRecord symbol={symbol} active={overlays} onShow={toggleOverlay} />
+        <WhatIf key={symbol} symbol={symbol} currency={quote?.currency ?? (marketOf(symbol) === 'IN' ? 'INR' : 'USD')} />
+      </Suspense>
+    </>
   );
 
   return (
     <div className={`app ${focusMode ? 'focus-mode' : ''}`}>
+      <a className="skip-link" href="#content">
+        Skip to {prefs.view === 'chart' ? 'chart' : 'content'}
+      </a>
       <header className="topbar">
-        <button
-          className="icon-btn sidebar-toggle"
-          onClick={() => (isNarrow() ? setSheetOpen((o) => !o) : update((p) => ({ sidebar: !p.sidebar })))}
-          aria-label="Toggle watchlist"
-          title="Watchlist"
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M2 4h12M2 8h12M2 12h12" />
-          </svg>
-        </button>
         <a className="brand" href="/" onClick={(e) => e.preventDefault()} aria-label="StockMarketView">
           <svg viewBox="0 0 32 32" aria-hidden>
             <rect x="5" y="12" width="4" height="12" rx="1" />
@@ -686,7 +776,7 @@ export function App() {
           </button>
         </nav>
 
-        <button className="search-trigger" onClick={() => setSearch('chart')} aria-label="Search India &amp; US stocks" title="Search ('/')">
+        <button className="search-trigger" data-tour="search" onClick={() => setSearch('chart')} aria-label="Search India &amp; US stocks" title="Search ('/')">
           <svg viewBox="0 0 24 24" aria-hidden>
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
@@ -697,9 +787,9 @@ export function App() {
 
         <div className="topbar-status">
           <button
-            className={`ask-ai-btn ${prefs.tradeOpen && sideTab === 'chat' ? 'pressed' : ''} ${attention ? 'attention' : ''}`}
+            className={`ask-ai-btn ${tradeVisible && sideTab === 'chat' ? 'pressed' : ''} ${attention ? 'attention' : ''}`}
             onClick={() => (prefs.view !== 'chart' && prefs.tradeOpen && prefs.sideTab === 'chat' ? update({ tradeOpen: false }) : openSide('chat'))}
-            aria-pressed={prefs.tradeOpen && sideTab === 'chat'}
+            aria-pressed={tradeVisible && sideTab === 'chat'}
             title="Ask AI: draw charts and explain them from plain English or voice (uses your own Gemini key)"
           >
             <svg viewBox="0 0 20 20" aria-hidden>
@@ -710,23 +800,55 @@ export function App() {
           <button className="icon-btn help-btn" onClick={() => setWelcome(true)} aria-label="What can this site do?" title="What can this site do?">
             ?
           </button>
+          <DeveloperCard />
           <AppearanceMenu />
-          <MarketStatusPill market="IN" selected={prefs.market === 'IN'} onSelect={() => chooseMarket('IN')} />
-          <MarketStatusPill market="US" selected={prefs.market === 'US'} onSelect={() => chooseMarket('US')} />
+          <div className="market-switch-group" role="group" aria-label="Market: switch the whole site" data-tour="market">
+            <span className="market-switch-label" aria-hidden>
+              Market
+            </span>
+            <MarketStatusPill market="IN" selected={prefs.market === 'IN'} onSelect={() => chooseMarket('IN')} />
+            <MarketStatusPill market="US" selected={prefs.market === 'US'} onSelect={() => chooseMarket('US')} />
+          </div>
+          <button
+            className="icon-btn sidebar-toggle"
+            onClick={() => {
+              // The one button for the side panel. On the chart page it opens Details, with the
+              // watchlist at the top (a column on wide screens, a panel over the page otherwise);
+              // on Markets and Portfolio it shows or hides the watchlist.
+              if (prefs.view === 'chart' && !focusMode && !replay) {
+                if (detailsShown) {
+                  if (wide) update({ details: false });
+                  else closeSide();
+                } else if (wide) update({ details: true, tradeOpen: false });
+                else {
+                  setDetailsSheet(true);
+                  update({ tradeOpen: false });
+                }
+              } else if (isNarrow()) setSheetOpen((o) => !o);
+              else update((p) => ({ sidebar: !p.sidebar }));
+            }}
+            aria-pressed={detailsShown}
+            aria-label="Watchlist and details"
+            title="Watchlist and details"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M2.5 4h7M2.5 8h7M2.5 12h5M12.5 3.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2L9.6 5.3l2-.3z" />
+            </svg>
+          </button>
         </div>
       </header>
 
       {!focusMode && <IndexStrip quotes={quotes} active={symbol} onSelect={selectSymbol} />}
 
-      <div className={`body ${prefs.sidebar && !focusMode ? 'with-sidebar' : ''} ${sideVisible ? 'with-trade' : ''}`}>
-        {prefs.sidebar && !focusMode && <div className="sidebar-desktop">{panel()}</div>}
+      <div className={`body ${showLeftWatchlist ? 'with-sidebar' : ''} ${sideVisible ? 'with-trade' : ''}`} style={{ '--side-w': `${prefs.sideWidth ?? SIDE_DEFAULT}px` } as CSSProperties}>
+        {showLeftWatchlist && <div className="sidebar-desktop">{panel()}</div>}
 
         {prefs.view === 'markets' ? (
-          <main className="workspace">
+          <main className="workspace" id="content" tabIndex={-1}>
             <MarketPulse market={prefs.market} onOpen={openFromPulse} />
           </main>
         ) : prefs.view === 'portfolio' ? (
-          <main className="workspace">
+          <main className="workspace" id="content" tabIndex={-1}>
             <Suspense fallback={<div className="skeleton" style={{ height: 320 }} />}>
             <Portfolio
               market={prefs.market}
@@ -734,6 +856,7 @@ export function App() {
               quotes={quotes}
               onOpen={selectSymbol}
               onToast={setToast}
+              onSearch={() => setSearch('chart')}
               onAnalyse={(m) => {
                 update({ tradeOpen: true, sideTab: 'chat' });
                 if (chat.hasKey && !chat.busy) chat.send(`Analyse my ${m === 'IN' ? 'India (₹)' : 'US ($)'} paper portfolio: what's doing well and what isn't?`);
@@ -742,7 +865,7 @@ export function App() {
             </Suspense>
           </main>
         ) : (
-        <main className="workspace">
+        <main className="workspace chart-view" id="content" tabIndex={-1}>
           {replay && (
             <Suspense fallback={null}>
             <ReplayBar
@@ -755,68 +878,64 @@ export function App() {
             />
             </Suspense>
           )}
-          {!focusMode && !replay && (
-            <>
-              <QuoteHeader
-                symbol={symbol}
-                quote={quote}
-                profile={profile}
-                loading={chart.status === 'loading'}
-                lastUpdated={chart.lastUpdated}
-                refreshError={chart.error && chart.status === 'ready' ? chart.error : null}
-                watched={watched}
-                watchlistName={wl.active.name}
-                onToggleWatch={() => wl.toggle(symbol)}
-                compact={detailsOn}
-                extra={
-                  detailsOn ? null : (
-                    <>
-                      <GlanceToggle parts={glanceParts} open={prefs.glance} onToggle={() => update((p) => ({ glance: !p.glance }))} />
-                      {wide && prefs.view === 'chart' && !replay && (
-                        <button className="glance-toggle" onClick={() => update({ details: true })} title="Move these numbers to a column on the right, leaving the chart area clean">
-                          Details panel ›
-                        </button>
-                      )}
-                    </>
-                  )
-                }
-              />
-              {!detailsOn && prefs.glance && <ChartSummary parts={glanceParts} />}
-            </>
-          )}
-
-
-          {layout === 'multi' && (
-            <div className="toolbar-row">
-              <div className="toolbar-hint">Each chart has its own period and interval. Move the crosshair on one to line up all four.</div>
-            </div>
-          )}
-
-          {/* One row: period, interval and the chart tools, so the chart starts higher up. */}
+          {/* The toolbar above the chart (TradingView-style). The stock's name, price and status are
+              drawn on the chart itself, top left, so they cost no row here. Wide: one bar. Narrower:
+              bar 1 = stock, period, interval, Trade; bar 2 = tools, Image, Share, Details. */}
           <div className={`actions-row ${replay ? 'replaying' : ''}`}>
-            {layout === 'single' && <ChartToolbar period={period} interval={interval} onPeriod={setPeriod} onInterval={setInterval} />}
-            <div className="tools">
-              {!replay && (
+            {!replay && (
+              <button className="symbol-box" onClick={() => setSearch('chart')} title="Search for another stock ('/')">
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <b>{symbol.replace(/\.(NS|BO)$/, '').replace(/^\^/, '')}</b>
+                {quote && <span className="sb-name">{quote.name}</span>}
+              </button>
+            )}
+            {layout === 'single' && (
+              <span className="range-group" data-tour="footbar">
+                {!replay && <PeriodChips period={period} onPeriod={setPeriod} />}
+                <IntervalSelect period={period} interval={interval} onInterval={setInterval} />
+              </span>
+            )}
+            <span className="tb-spacer a" />
+            {!replay && (
               <button
                 className={`tool-btn trade-btn ${prefs.tradeOpen && prefs.sideTab === 'trade' ? 'pressed' : ''} ${attention ? 'attention' : ''}`}
                 onClick={() => openSide('trade')}
                 aria-pressed={prefs.tradeOpen && prefs.sideTab === 'trade'}
-                title="Practise buying and selling this stock with virtual money"
+                title={prefs.tradeOpen && prefs.sideTab === 'trade' ? 'Hide the trade panel' : 'Practise buying and selling this stock with virtual money'}
               >
                 <svg viewBox="0 0 20 20" aria-hidden>
                   <path d="M4 14l4-4 3 3 5-6M13 7h3v3" />
                 </svg>
-                {prefs.tradeOpen && prefs.sideTab === 'trade' ? (
-                  'Close trade'
-                ) : (
-                  <>
-                    <span className="label-long">Paper trade</span>
-                    <span className="label-short">Trade</span>
-                  </>
-                )}
+                <span className="label-long">Paper trade</span>
+                <span className="label-short">Trade</span>
               </button>
-              )}
+            )}
+            <button
+              className={`tool-btn focus-btn ${focusMode ? 'pressed' : ''}`}
+              onClick={() => setFocus((f) => !f)}
+              aria-pressed={focusMode}
+              aria-label={focusMode ? 'Exit full-screen chart' : 'Maximize chart'}
+              title={focusMode ? 'Exit full-screen chart (Esc or F)' : 'Maximize chart (F)'}
+            >
+              <svg viewBox="0 0 20 20" aria-hidden>
+                {focusMode ? <path d="M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5" /> : <path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" />}
+              </svg>
+            </button>
+            <span className="row-break" aria-hidden />
+            <div className="tools" data-tour="tools">
               <OverlayMenu active={overlays} intraday={intraday} barCount={chart.candles.length} onToggle={toggleOverlay} onClear={() => update({ overlays: [] })} />
+              {layout === 'single' && !replay && (
+                <button className="tool-btn compare-btn" aria-label="Compare with other stocks" onClick={() => setSearch('compare')} disabled={prefs.compare.length >= MAX_COMPARE} title={prefs.compare.length >= MAX_COMPARE ? `Up to ${MAX_COMPARE} comparisons` : 'Overlay other stocks or indices (e.g. NIFTY 50) on this chart'}>
+                  <svg viewBox="0 0 20 20" aria-hidden>
+                    <path d="M3 14l4-5 3 3 6-7M3 17h14" />
+                    <path d="M12 5h4v4" />
+                  </svg>
+                  <span className="btn-label">Compare</span>
+                </button>
+              )}
               {layout === 'single' && (
                 <button
                   className={`tool-btn replay-btn ${replay ? 'pressed' : ''}`}
@@ -829,17 +948,9 @@ export function App() {
                   title="Replay: step through past candles one at a time and practise trading without seeing the future"
                 >
                   <svg viewBox="0 0 20 20" aria-hidden>
-                    <path d="M4 10a6 6 0 1 0 2-4.5M4 3v3h3" />
+                    <path d="M10 5.5L4 10l6 4.5zM16.5 5.5L10.5 10l6 4.5z" />
                   </svg>
                   <span className="btn-label">{replay ? 'Exit replay' : 'Replay'}</span>
-                </button>
-              )}
-              {layout === 'single' && !replay && (
-                <button className="tool-btn" aria-label="Compare with other stocks" onClick={() => setSearch('compare')} disabled={prefs.compare.length >= MAX_COMPARE} title={prefs.compare.length >= MAX_COMPARE ? `Up to ${MAX_COMPARE} comparisons` : 'Overlay other stocks or indices (e.g. NIFTY 50) on this chart'}>
-                  <svg viewBox="0 0 20 20" aria-hidden>
-                    <path d="M3 14l4-5 3 3 6-7M3 17h14" />
-                  </svg>
-                  <span className="btn-label">Compare</span>
                 </button>
               )}
               <div className="segmented layout-toggle" role="radiogroup" aria-label="Layout">
@@ -847,30 +958,31 @@ export function App() {
                   <svg viewBox="0 0 20 20" aria-hidden>
                     <rect x="3" y="4" width="14" height="12" rx="1.5" />
                   </svg>
+                  <span className="btn-label">1 chart</span>
                 </button>
-                <button role="radio" aria-checked={layout === 'multi'} className={layout === 'multi' ? 'active' : ''} onClick={() => update({ layout: 'multi' })} title="Multi-timeframe: 15-minute, hourly, daily and weekly charts together">
+                <button role="radio" aria-checked={layout === 'multi'} className={layout === 'multi' ? 'active' : ''} onClick={() => update({ layout: 'multi' })} title="Four timeframes: 15-minute, hourly, daily and weekly charts together. Each chart has its own period and interval; move the crosshair on one to line up all four.">
                   <svg viewBox="0 0 20 20" aria-hidden>
                     <rect x="3" y="3.5" width="6.25" height="5.75" rx="1" />
                     <rect x="10.75" y="3.5" width="6.25" height="5.75" rx="1" />
                     <rect x="3" y="10.75" width="6.25" height="5.75" rx="1" />
                     <rect x="10.75" y="10.75" width="6.25" height="5.75" rx="1" />
                   </svg>
+                  <span className="btn-label">4 charts</span>
                 </button>
               </div>
+              {layout === 'multi' && (
+                <InfoTip text="Each chart has its own period and interval. Move the crosshair on one to line up all four.">
+                  <span className="mtf-help" tabIndex={0} aria-label="How the four charts work">
+                    ?
+                  </span>
+                </InfoTip>
+              )}
             </div>
             {showDrawTools && drawTools('row')}
-            <button
-              className={`tool-btn focus-btn ${focusMode ? 'pressed' : ''}`}
-              onClick={() => setFocus((f) => !f)}
-              aria-pressed={focusMode}
-              aria-label={focusMode ? 'Exit full-screen chart' : 'Maximize chart'}
-              title={focusMode ? 'Exit full-screen chart (Esc or F)' : 'Maximize chart (F)'}
-            >
-              <svg viewBox="0 0 20 20" aria-hidden>
-                {focusMode ? <path d="M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5" /> : <path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" />}
-              </svg>
-            </button>
+            <span className="tb-spacer b" />
+            {layout === 'single' && !replay && chart.status !== 'error' && <ChartShare onDownload={onDownload} onCopyImage={onCopyImage} onShare={onShare} />}
           </div>
+
 
           {layout === 'single' && prefs.compare.length > 0 && (
             <div className="chip-rows">
@@ -921,6 +1033,7 @@ export function App() {
               {replay ? (
                 replay.status === 'ready' ? (
                   <PriceChart
+                    key="replay"
                     candles={replay.visible}
                     version={`replay:${symbol}:${interval}:${replay.session}`}
                     timezone={timezone}
@@ -973,6 +1086,8 @@ export function App() {
                     </div>
                   )}
                   <PriceChart
+                    key="live"
+                    heading={chartHeading}
                     candles={chart.candles}
                     version={chart.version}
                     timezone={timezone}
@@ -1000,33 +1115,26 @@ export function App() {
           )}
           {layout === 'single' && <ChartResizer target={chartPanel} height={prefs.chartHeight} onChange={(chartHeight) => update({ chartHeight })} />}
 
-          {layout === 'single' && !focusMode && (
-            <SimilarStocks
-              peers={peers}
-              basis={peerBasis}
-              quotes={quotes}
-              comparing={prefs.compare}
-              canCompare={prefs.compare.length < MAX_COMPARE}
-              onOpen={selectSymbol}
-              onCompare={(s) => update((p) => ({ compare: p.compare.includes(s) ? p.compare.filter((c) => c !== s) : [...p.compare, s].slice(0, MAX_COMPARE) }))}
-            />
-          )}
-
-          {layout === 'single' && !focusMode && (
-            <Suspense fallback={null}>
-              <PatternTrackRecord symbol={symbol} active={overlays} onShow={(id) => !overlays.has(id) && toggleOverlay(id)} />
-              <WhatIf key={symbol} symbol={symbol} currency={quote?.currency ?? (marketOf(symbol) === 'IN' ? 'INR' : 'USD')} />
-            </Suspense>
-          )}
+          {/* With the Details column open these live in it, so the chart gets the whole page. */}
+          {!detailsOn && below}
         </main>
         )}
 
         {sideVisible && (
-          <div className="trade-dock" onMouseDown={(e) => e.target === e.currentTarget && update({ tradeOpen: false })}>
-            <div className="side-panel">
+          <div className="trade-dock" onMouseDown={(e) => e.target === e.currentTarget && closeSide()}>
+            {wide && <SideResizer width={prefs.sideWidth} onChange={(sideWidth) => update({ sideWidth })} />}
+            <div className="side-panel" data-tour="side">
               <div className="side-tabs" role="tablist" aria-label="Side panel">
-                {detailsOn && (
-                  <button role="tab" aria-selected={sideActive === 'details'} className={sideActive === 'details' ? 'active' : ''} onClick={() => update({ tradeOpen: false })}>
+                {detailsTab && (
+                  <button
+                    role="tab"
+                    aria-selected={sideActive === 'details'}
+                    className={sideActive === 'details' ? 'active' : ''}
+                    onClick={() => {
+                      if (!wide) setDetailsSheet(true);
+                      update(wide ? { tradeOpen: false, details: true } : { tradeOpen: false });
+                    }}
+                  >
                     Details
                   </button>
                 )}
@@ -1040,7 +1148,7 @@ export function App() {
                 </button>
                 <button
                   className="icon-btn side-close"
-                  onClick={() => update(sideActive === 'details' ? { details: false } : { tradeOpen: false })}
+                  onClick={() => (!wide ? closeSide() : update(sideActive === 'details' ? { details: false } : { tradeOpen: false }))}
                   aria-label={sideActive === 'details' ? 'Close details column' : 'Close panel'}
                   title={sideActive === 'details' ? 'Close: the numbers go back above the chart' : detailsOn ? 'Close (back to Details)' : 'Close'}
                 >
@@ -1050,7 +1158,22 @@ export function App() {
                 </button>
               </div>
               {sideActive === 'details' ? (
-                <StockDetails quote={quote} profile={profile} glance={glanceParts} />
+                <div className="details-split">
+                {(detailsOn || sheetOn) && <div className="details-watchlist">{panel(undefined, wide ? undefined : closeSide)}</div>}
+                <StockDetails
+                  symbol={symbol}
+                  quote={quote}
+                  profile={profile}
+                  glance={glanceParts}
+                  watched={watched}
+                  watchlistName={wl.active.name}
+                  onToggleWatch={() => wl.toggle(symbol)}
+                  lastUpdated={chart.lastUpdated}
+                  refreshError={chart.error && chart.status === 'ready' ? chart.error : null}
+                >
+                  {detailsOn ? below : null}
+                </StockDetails>
+                </div>
               ) : sideActive === 'trade' ? (
                 <TradePanel
                   symbol={symbol}
@@ -1080,9 +1203,20 @@ export function App() {
         <footer className="footer">
           <p className="credit">
             Developed by{' '}
-            <a href="https://aishvaryaramesh08.github.io/" target="_blank" rel="noopener">
+            <a href={PORTFOLIO_URL} target="_blank" rel="noopener">
               Aishvarya Ramesh
             </a>
+            <span className="credit-links">
+              <a href={PORTFOLIO_URL} target="_blank" rel="noopener" aria-label="Portfolio" title="Portfolio">
+                <GlobeIcon />
+              </a>
+              <a href={LINKEDIN_URL} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+                <LinkedInIcon />
+              </a>
+              <a href={REPO_URL} target="_blank" rel="noopener" aria-label="Project code on GitHub" title="Project code on GitHub">
+                <GithubIcon />
+              </a>
+            </span>
           </p>
           Prices refresh every 30 seconds and may be delayed by the exchange. Nothing on this site is investment advice. Data: Yahoo Finance (unofficial). Chart times are exchange time.
         </footer>
@@ -1101,6 +1235,7 @@ export function App() {
           <Welcome
             searchKey={`${isMac ? '⌘' : 'Ctrl'} K`}
             onClose={closeWelcome}
+            onTour={startTour}
             onGo={(view) => {
               closeWelcome();
               update({ view });
@@ -1109,7 +1244,9 @@ export function App() {
         </Suspense>
       )}
 
-      <SearchPalette open={search != null} actions={actions} mode={search ?? 'chart'} context={search === 'watchlist' ? wl.active.name : undefined} onClose={() => setSearch(null)} onSelect={onSearchSelect} />
+      {touring && <Tour steps={tourSteps} onDone={() => setTouring(false)} />}
+
+      <SearchPalette open={search != null} actions={actions} mode={search ?? 'chart'} exclude={search === 'compare' ? [symbol, ...prefs.compare] : search === 'watchlist' ? wl.active.symbols : undefined} context={search === 'watchlist' ? wl.active.name : undefined} onClose={() => setSearch(null)} onSelect={onSearchSelect} />
     </div>
   );
 }
