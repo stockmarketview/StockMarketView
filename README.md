@@ -1,8 +1,8 @@
-# StockMarketView v2
+# StockMarketView
 
 Free live stock charts for India (NSE, BSE) and the US (NYSE, NASDAQ). No sign-up, no ads, no paywall.
 
-**Live site: https://stockmarketview.aishvaryaramesh.workers.dev**
+**Live site: https://smv.stockmarketview3.workers.dev/**
 
 This is a rebuild of [StockMarketView v1](https://github.com/AishvaryaRamesh08/StockMarketView) (2021, Python Dash + Plotly + TA-Lib),
 which I wrote by hand during my undergrad degree. v2 was built with AI-assisted development; the
